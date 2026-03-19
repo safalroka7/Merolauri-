@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>For My Marianne 💞</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&family=Dancing+Script:wght@700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #ff4d6d;
+            --secondary: #ff8fa3;
+            --glass: rgba(255, 255, 255, 0.08);
+            --glow: 0 0 20px rgba(255, 77, 109, 0.5);
+        }
+
+
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+
+        body {
+            background: #0a0a12;
+            font-family: 'Poppins', sans-serif;
+            color: #fff;
+            overflow: hidden;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+
+        #bg-canvas {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+
+        .screen {
+            position: absolute;
+            width: 100%; height: 100%;
+            display: flex; flex-direction: column;
+            justify-content: center; align-items: center;
+            padding: 20px;
+            transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 10;
+        }
+
+
+        .hidden { opacity: 0; visibility: hidden; transform: translateY(15px); }
+
+
+        .glass-card {
+            background: var(--glass);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 28px;
+            padding: 25px;
+            width: 100%;
+            max-width: 400px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.5);
+        }
+
+
+        .btn-premium {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 16px 40px;
+            border-radius: 50px;
+            font-size: 1rem;
+            font-weight: 600;
+            box-shadow: var(--glow);
+            transition: 0.3s;
+            cursor: pointer;
+        }
+
+
+        .landing-text {
+            font-family: 'Dancing Script', cursive;
+            font-size: 4rem;
+            margin-bottom: 20px;
+            color: var(--secondary);
+            text-shadow: 0 0 10px rgba(255, 143, 163, 0.5);
+        }
+
+
+        /* Animals */
+        #animal-zone { width: 100%; height: 450px; position: relative; }
+        .animal-emoji {
+            position: absolute;
+            font-size: 1.8rem;
+            transition: all 1.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+            transform: translate(-50%, -50%);
+        }
+
+
+        /* Letter Box */
+        .letter-scroll-area {
+            height: 60vh;
+            overflow-y: auto;
+            padding: 10px;
+            scrollbar-width: thin;
+        }
+
+
+        .word { opacity: 0; display: inline-block; margin-right: 4px; transition: opacity 0.4s ease; }
+        .word.visible { opacity: 1; }
+        
+        .hl-love { color: #ff4d6d; font-weight: 600; text-shadow: 0 0 5px rgba(255,77,109,0.3); }
+        .hl-name { color: #00d4ff; font-weight: 600; }
+
+
+        /* Images */
+        .image-container {
+            width: 100%; height: 400px;
+            display: flex; justify-content: center; align-items: center;
+            position: relative;
+        }
+        .manifest-img {
+            max-width: 100%; max-height: 100%;
+            object-fit: contain;
+            position: absolute;
+            opacity: 0;
+            transition: 1s ease-in-out;
+            border-radius: 15px;
+        }
+        .manifest-img.active { opacity: 1; }
+
+
+    </style>
+</head>
+<body>
+
+
+    <canvas id="bg-canvas"></canvas>
+    <audio id="m1" src="https://files.catbox.moe/whpbzn.mp3"></audio>
+    <audio id="m2" src="https://files.catbox.moe/wivi6w.mp3"></audio>
+
+
+    <div id="s1" class="screen">
+        <h1 class="landing-text">Hi Babyyy 💞</h1>
+        <button class="btn-premium" onclick="startApp()">Hi Babeh 😝</button>
+    </div>
+
+
+    <div id="s2" class="screen hidden">
+        <div id="animal-zone"></div>
+        <button id="nextBtn" class="btn-premium hidden" onclick="goNext('s2','s3')">Next ✨</button>
+    </div>
+
+
+    <div id="s3" class="screen hidden">
+        <div class="glass-card">
+            <p style="margin-bottom: 15px; font-size: 0.9rem; opacity: 0.8;">"Who does Safal love the most?"</p>
+            <input type="text" id="pw" style="width:100%; padding:12px; background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1); border-radius:12px; color:white; margin-bottom:20px; text-align:center;">
+            <button class="btn-premium" style="width:100%" onclick="checkPw()">Unlock Envelope</button>
+        </div>
+    </div>
+
+
+    <div id="s4" class="screen hidden">
+        <div class="glass-card">
+            <div id="letterBody" class="letter-scroll-area"></div>
+            <button id="contBtn" class="btn-premium hidden" style="margin-top:15px; width:100%" onclick="goNext('s4','s5')">Continue 💖</button>
+        </div>
+    </div>
+
+
+    <div id="s5" class="screen hidden">
+        <p style="text-align:center; font-size:0.8rem; margin-bottom:15px; color:var(--secondary);">Oi budi 🥵 this pictures I'm gonna show is you all I am manifesting for...</p>
+        <div class="glass-card image-container">
+            <img src="https://files.catbox.moe/sxv0e1.png" class="manifest-img active">
+            <img src="https://files.catbox.moe/dv7ngh.jpg" class="manifest-img">
+        </div>
+    </div>
+
+
+    <script>
+        const audio1 = document.getElementById('m1');
+        const audio2 = document.getElementById('m2');
+
+
+        // Background Hearts
+        const canvas = document.getElementById('bg-canvas');
+        const ctx = canvas.getContext('2d');
+        let hearts = [];
+        function init() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+        init();
+        class Heart {
+            constructor() { this.reset(); }
+            reset() { this.x = Math.random()*canvas.width; this.y = canvas.height+20; this.s = Math.random()*15+8; this.v = Math.random()*1+0.5; this.o = Math.random()*0.4; }
+            draw() { ctx.globalAlpha = this.o; ctx.font = this.s+'px serif'; ctx.fillText('❤️', this.x, this.y); this.y-=this.v; if(this.y<-20)this.reset(); }
+        }
+        for(let i=0; i<15; i++) hearts.push(new Heart());
+        function animBg() { ctx.clearRect(0,0,canvas.width,canvas.height); hearts.forEach(h=>h.draw()); requestAnimationFrame(animBg); }
+        animBg();
+
+
+        function goNext(cur, next) {
+            document.getElementById(cur).classList.add('hidden');
+            setTimeout(() => {
+                document.getElementById(cur).style.display = 'none';
+                document.getElementById(next).classList.remove('hidden');
+            }, 800);
+        }
+
+
+        function startApp() {
+            audio1.play(); audio1.onended = () => audio2.play();
+            goNext('s1', 's2');
+            setTimeout(animateAnimals, 1000);
+        }
+
+
+        function animateAnimals() {
+            const container = document.getElementById('animal-zone');
+            const emojis = ['🐶','🐱','🐭','🐹','🐰','🦊','🐻','🐼','🐨','🐯','🦁','🐷','🐸'];
+            for(let i=0; i<50; i++) {
+                let d = document.createElement('div');
+                d.className = 'animal-emoji'; d.innerText = emojis[i%emojis.length];
+                d.style.left = '50%'; d.style.top = '50%';
+                container.appendChild(d);
+            }
+
+
+            const move = (shape, delay) => {
+                setTimeout(() => {
+                    const dots = document.querySelectorAll('.animal-emoji');
+                    dots.forEach((dot, i) => {
+                        let x, y;
+                        if(shape === 'I') {
+                            if(i < 15) { x = 35 + (i * 2); y = 20; } // Top Bar
+                            else if(i < 30) { x = 35 + ((i-15) * 2); y = 80; } // Bottom Bar
+                            else { x = 50; y = 20 + ((i-30) * 3); } // Middle Stem
+                        } else if(shape === 'H') {
+                            let t = (i/dots.length)*2*Math.PI;
+                            x = 50 + 16*Math.pow(Math.sin(t),3);
+                            y = 45 - (13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t));
+                        } else if(shape === 'U') {
+                            if(i < 20) { x = 30; y = 20 + (i*3); } // Left side
+                            else if(i < 30) { x = 30 + ((i-20)*4); y = 80; } // Bottom Curve
+                            else { x = 70; y = 80 - ((i-30)*6); } // Right side
+                        }
+                        dot.style.left = x + '%'; dot.style.top = y + '%';
+                    });
+                }, delay);
+            };
+
+
+            move('I', 500);
+            move('H', 3500);
+            move('U', 6500);
+            setTimeout(() => document.getElementById('nextBtn').classList.remove('hidden'), 9000);
+        }
+
+
+        function checkPw() {
+            const p = document.getElementById('pw').value.toLowerCase();
+            if(['marianne','maria','mermaid','merolauri'].includes(p)) {
+                goNext('s3','s4');
+                setTimeout(startWriting, 1500);
+            } else { alert("Try again, Safal's favorite person 😜"); }
+        }
+
+
+        const letter = `Hi, I’m [S]Safal[/S] 🤟🏻 [S]Marianne[/S] Rai, I really don’t have many words today to tell you how I feel. I’ve already used every word in my previous paragraphs, website posts, and stories. This is just another way of expressing how I feel about you, how I genuinely feel about us. <br><br> [P] I don’t even know why I’m crying. I have almost everything I’ve ever wanted, yet all I truly crave is you, your [L]love[/L], your presence, and all those small, meaningless conversations we have, just mocking everyone (especially Prasad Vai). <br><br> [P] I don’t see you as just my girlfriend, I see you as my everything, everything I could ever wish for. You have everything that makes you better than anyone else. Those big, cute eyes, your long hair, your sweetest smile, your beautiful face, your funny laugh, your soft voice, everything about you is beyond perfection. <br><br> [P] You might think I’m just flattering you, but if there were any way for you to see yourself through my eyes, through my perspective, you would realize what kind of art you truly are. <br><br> I [L]love[/L] you more than anything. I never thought I would fall in [L]love[/L], or that someone would [L]love[/L] me not for my bike 😭 sneya laudi. I’ve met hundreds of people who would [L]love[/L] me for what I have, but when I talk to you, it feels like you genuinely [L]love[/L] me for who I am. And that makes me [L]love[/L] you even more. <br><br> I want to [L]love[/L] you every second, every moment, every time. I do, but I still want to [L]love[/L] you more and more. <br><br> [P] I promise, if everything goes well and in the future we live in the same house, I’ll show the whole world what [L]love[/L] really is. I’ll replace the words Romeo and Juliet with [S]Safal[/S] and [S]Marianne[/S]. I’ll make producers create a movie about us. I’ll make poets write about how much I [L]love[/L] you. I’ll make you so proud of me. I’ll make the world use us as an example whenever they talk about [L]love[/L]. <br><br> [P] And if things don’t go the way we imagined, please never forget me. Other men might tell their partners to move on and find a better life, but I don’t want you to forget me. I want you to always remember the one who [L]loved[/L] you with everything he had. <br><br> I will always be your cutu dhoti. I don’t think I’ll ever marry anyone except you. I’d rather adopt a son and live alone in the hills of Switzerland, or I’ll take you there if you want to come 😁. I don’t want to be with anyone else but you. <br><br> [P] Yo chai mailey hai asti mustang khada lekheko j Pai teii xa hola 😭 Mero feelings buja haii baby 😘. <br><br> I [L]love[/L] you. I [L]love[/L] you the most. <br><br> I miss you in ways you’ll never see, in the songs I skip because they remind me of you, in the jokes I don’t send because you were the only one who would have understood them. <br><br> [P] I promise I’ll [L]love[/L] you no matter what. I’ll stay with you as long as you want me to. Okay, bujis? <br><br> I [L]love[/L] you, baby. I [L]love[/L] you, [S]Marianne[/S]. 💞🧚🏻‍♀️ I [L]love[/L] you, cutu 😝`;
+
+
+        async function startWriting() {
+            const box = document.getElementById('letterBody');
+            const words = letter.split(' ');
+            
+            for (let word of words) {
+                let span = document.createElement('span');
+                span.className = 'word';
+                
+                if(word.includes('[L]')) span.innerHTML = word.replace('[L]','<b class="hl-love">').replace('[/L]','</b>');
+                else if(word.includes('[S]')) span.innerHTML = word.replace('[S]','<b class="hl-name">').replace('[/S]','</b>');
+                else if(word === '[P]') { await new Promise(r => setTimeout(r, 2000)); continue; }
+                else if(word === '<br><br>') { box.appendChild(document.createElement('br')); box.appendChild(document.createElement('br')); continue; }
+                else span.innerText = word;
+
+
+                box.appendChild(span);
+                setTimeout(() => span.classList.add('visible'), 50);
+
+
+                // Smart Auto-Scroll: Only scroll if she's already near the bottom
+                const isAtBottom = box.scrollHeight - box.clientHeight <= box.scrollTop + 50;
+                if(isAtBottom) box.scrollTop = box.scrollHeight;
+                
+                await new Promise(r => setTimeout(r, 120)); // Word speed
+            }
+            document.getElementById('contBtn').classList.remove('hidden');
+        }
+
+
+        setInterval(() => {
+            let active = document.querySelector('.manifest-img.active');
+            let next = active.nextElementSibling || document.querySelector('.manifest-img');
+            active.classList.remove('active');
+            next.classList.add('active');
+        }, 1500);
+    </script>
+</body>
+</html>
